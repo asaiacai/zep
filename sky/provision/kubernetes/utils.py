@@ -159,14 +159,19 @@ def get_gke_accelerator_name(accelerator: str) -> str:
     """Returns the accelerator name for GKE clusters.
 
     Uses the format - nvidia-tesla-<accelerator>.
-    A100-80GB, H100-80GB, L4 are an exception. They use nvidia-<accelerator>.
+    A100-80GB, H100-80GB, H200-141GB, L4 are an exception. They use
+    nvidia-<accelerator>.
     TPU types are an exception as well keeping the given name.
     """
     if accelerator == 'H100':
         # H100 is named as H100-80GB in GKE.
         accelerator = 'H100-80GB'
-    if accelerator in ('A100-80GB', 'L4', 'H100-80GB', 'H100-MEGA-80GB'):
-        # A100-80GB, L4, H100-80GB and H100-MEGA-80GB
+    elif accelerator == 'H200':
+        # H200 is named as H200-141GB in GKE (A3 Ultra).
+        accelerator = 'H200-141GB'
+    if accelerator in ('A100-80GB', 'L4', 'H100-80GB', 'H100-MEGA-80GB',
+                       'H200-141GB'):
+        # A100-80GB, L4, H100-80GB, H100-MEGA-80GB and H200-141GB
         # have a different name pattern.
         return 'nvidia-{}'.format(accelerator.lower())
     elif accelerator.startswith('tpu-'):
@@ -290,6 +295,9 @@ class GKELabelFormatter(GPULabelFormatter):
                 # we map H100 ---> H100-80GB and keep H100-MEGA-80GB
                 # to distinguish between a3-high and a3-mega instances
                 return 'H100'
+            if acc == 'H200-141GB':
+                # H200 is labeled as nvidia-h200-141gb in GKE (A3 Ultra).
+                return 'H200'
             return acc
         elif is_tpu_on_gke(value):
             return value
