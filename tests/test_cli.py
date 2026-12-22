@@ -46,6 +46,18 @@ def test_accelerator_mismatch(enable_all_clouds):
         _capture_match_gpus_spec(f.name, 'V100')
 
 
+def test_launch_docker_flag_default():
+    """`backend_name` must be None unless --docker is passed.
+
+    click >= 8.3 stringifies a non-None default of a flag_value option, so
+    `default=False` turned into the backend name 'False'.
+    """
+    with cli.launch.make_context('launch', ['echo hi']) as ctx:
+        assert ctx.params['backend_name'] is None
+    with cli.launch.make_context('launch', ['--docker', 'echo hi']) as ctx:
+        assert ctx.params['backend_name'] == 'localdocker'
+
+
 def test_show_gpus():
     """Tests `sky show-gpus` can be invoked (but not correctness).
 
